@@ -32,6 +32,11 @@ README Wiren Board: <https://github.com/wirenboard/wb-mge#manual-build-instructi
 
 ## Сборка (Windows PowerShell)
 
+Запускайте сборку в PowerShell с разрешённым выполнением скриптов — иначе `export.ps1`
+не загрузится. Один раз выполните
+`Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` или открывайте
+PowerShell командой `powershell.exe -NoProfile -ExecutionPolicy Bypass`.
+
 ```powershell
 # 1. Клонируем репозиторий
 git clone https://github.com/1983oleg16/wb-mge-flexem2modbus.git
@@ -56,14 +61,16 @@ $hash   = (git rev-parse HEAD).Substring(0,7)
 $branch = (git rev-parse --abbrev-ref HEAD) -replace '/','_'
 $gitInfo = $hash + '_' + $branch
 
-idf.py -DSDKCONFIG=sdkconfig.mge_v3 `
-       "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.mge_v3" `
-       -DTARGET_PROJECT_NAME=mge_v3 `
-       -DFIRMWARE_VERSION=1.4.0-flexem2 `
-       "-DFIRMWARE_GIT_INFO=$gitInfo" `
-       -DDEVICE_SIGNATURE=mge_v3 `
-       -DMODEL_DEFINE=MODEL_mge_v3 `
-       build
+$idfArgs = @(
+  '-DSDKCONFIG=sdkconfig.mge_v3',
+  '-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.mge_v3',
+  '-DTARGET_PROJECT_NAME=mge_v3',
+  '-DFIRMWARE_VERSION=1.4.0-flexem2',
+  "-DFIRMWARE_GIT_INFO=$gitInfo",
+  '-DDEVICE_SIGNATURE=mge_v3',
+  '-DMODEL_DEFINE=MODEL_mge_v3'
+)
+python "$env:IDF_PATH\tools\idf.py" @idfArgs build
 ```
 
 Готовый образ — `source\build\mge_v3.bin`.
