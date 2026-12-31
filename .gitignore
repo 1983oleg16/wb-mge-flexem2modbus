@@ -1,0 +1,8 @@
+site/
+_mkdocs_libs/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.DS_Store
+Thumbs.db

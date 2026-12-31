@@ -1,0 +1,68 @@
+/* Бренд: зелёный Wiren Board-подобный, чистые карточки и картинки */
+:root > * {
+  --md-primary-fg-color: #0b7a4b;
+  --md-primary-fg-color--light: #2e9b6b;
+  --md-primary-fg-color--dark: #075e39;
+  --md-accent-fg-color: #d9822b;
+  --md-accent-fg-color--transparent: rgba(217, 130, 43, 0.12);
+  --md-typeset-a-color: #0b7a4b;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0f8a57;
+  --md-primary-fg-color--light: #2e9b6b;
+  --md-primary-fg-color--dark: #075e39;
+  --md-accent-fg-color: #f0a04b;
+  --md-typeset-a-color: #6fd3a4;
+}
+
+.md-typeset img {
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(8, 44, 30, 0.10);
+  border: 1px solid rgba(8, 44, 30, 0.06);
+}
+
+.md-typeset p > img {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Подписи под картинками (курсив сразу после изображения) */
+.md-typeset p > img + em,
+.md-typeset p:has(> img) + p > em {
+  display: block;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset table:not([class]) {
+  font-size: 0.78rem;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.md-typeset table:not([class]) th {
+  background: rgba(11, 122, 75, 0.08);
+  font-weight: 600;
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Первый абзац-подзаголовок под H1 делаем заметнее */
+.md-typeset h1 + p strong {
+  color: var(--md-primary-fg-color);
+}
+
+.md-typeset .admonition.warning {
+  border-radius: 8px;
+}
+
+/* Логотип и заголовок */
+.md-header__button.md-logo svg {
+  height: 1.9rem;
+  width: 1.9rem;
+}

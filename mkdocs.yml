@@ -1,0 +1,69 @@
+﻿site_name: WB-MGE v3 · FLEXEM2MODBUS
+site_description: Неофициальная прошивка шлюза WB-MGE v3 для инкубатора FLEXEM — инструкция, карта Modbus, утилиты.
+site_url: https://1983oleg16.github.io/wb-mge-flexem2modbus/
+repo_url: https://github.com/1983oleg16/wb-mge-flexem2modbus
+repo_name: 1983oleg16/wb-mge-flexem2modbus
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: ru
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Тёмная тема
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Светлая тема
+  features:
+    - navigation.top
+    - navigation.sections
+    - navigation.footer
+    - navigation.expand
+    - content.code.copy
+    - search.highlight
+    - search.suggest
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - toc:
+      permalink: true
+
+extra_css:
+  - assets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/1983oleg16/wb-mge-flexem2modbus
+
+nav:
+  - Главная: index.md
+  - Как устроено: architecture.md
+  - Прошивка и откат: flashing.md
+  - Настройки: configuration.md
+  - Страница «Монитор»: monitor.md
+  - Адреса Modbus: modbus-map.md
+  - Программы на Python: tools.md
+  - Если что-то пошло не так: troubleshooting.md
+  - Журнал изменений: changelog.md
+  - Лицензия: license.md
