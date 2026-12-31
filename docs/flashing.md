@@ -1,4 +1,4 @@
-﻿# Прошивка и откат
+# Прошивка и откат
 
 !!! warning "Перед началом"
     Прошивка меняет поведение шлюза. Заливайте её на свой риск: непредвиденный сбой
@@ -51,6 +51,7 @@
 
 ## Разработчикам
 
-Исходный код — форк [wirenboard/wb-mge](https://github.com/wirenboard/wb-mge), ветка
-`flexem2modbus` (база — коммит `e7f2736`). Сборка — по инструкции из README upstream
-(ESP-IDF). Готовый образ собирается в `build/mge_v3.bin`.
+Исходный код — репозиторий [1983oleg16/wb-mge](https://github.com/1983oleg16/wb-mge), ветка
+[`flexem2modbus`](https://github.com/1983oleg16/wb-mge/tree/flexem2modbus) (форк
+[wirenboard/wb-mge](https://github.com/wirenboard/wb-mge), база — коммит `e7f2736`).
+Сборка — по инструкции из README upstream (ESP-IDF). Готовый образ собирается в `build/mge_v3.bin`.

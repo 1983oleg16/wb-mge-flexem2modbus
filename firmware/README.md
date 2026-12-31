@@ -1,4 +1,4 @@
-﻿# Прошивка
+# Прошивка
 
 Готовый образ `01_nasha_proshivka.bin` публикуется не в репозитории, а во вкладке
 **Releases**: <https://github.com/1983oleg16/wb-mge-flexem2modbus/releases/latest>.
@@ -10,14 +10,13 @@
 | Файл | `01_nasha_proshivka.bin` (1 254 384 байта) |
 | SHA-256 | `241778A4C5E4205B5CBE2B02433994A4ACED651DE5F415A1CC12FCBE7DE45323` |
 
-## Откуда взяться исходникам
+## Исходники
 
-Прошивка — форк [wirenboard/wb-mge](https://github.com/wirenboard/wb-mge)
-(лицензия MIT-WB). Исходный код изменений — ветка `flexem2modbus` форка.
-Сборка выполняется по инструкции из README upstream (ESP-IDF); образ собирается
-в `build/mge_v3.bin`.
-
-Актуальный статус ветки и патч — уточняйте в описании релиза или в Issues.
+Исходный код — репозиторий [1983oleg16/wb-mge](https://github.com/1983oleg16/wb-mge),
+ветка [`flexem2modbus`](https://github.com/1983oleg16/wb-mge/tree/flexem2modbus):
+форк [wirenboard/wb-mge](https://github.com/wirenboard/wb-mge) 1.4.0 (лицензия MIT-WB,
+база — коммит `e7f2736`). Сборка выполняется по инструкции из README upstream (ESP-IDF);
+образ собирается в `build/mge_v3.bin`.
 
 ## Официальная прошивка
 
