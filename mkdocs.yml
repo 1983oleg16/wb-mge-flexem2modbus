@@ -1,5 +1,5 @@
-﻿site_name: WB-MGE v3 · FLEXEM2MODBUS
-site_description: Неофициальная прошивка шлюза WB-MGE v3 для инкубатора FLEXEM — инструкция, карта Modbus, утилиты.
+site_name: WB-MGE v3 · FLEXEM2MODBUS
+site_description: Неофициальная прошивка шлюза WB-MGE v3 для CO₂-инкубатора MCO-170I-E с контроллером FLEXEM — инструкция, карта Modbus, утилиты.
 site_url: https://1983oleg16.github.io/wb-mge-flexem2modbus/
 repo_url: https://github.com/1983oleg16/wb-mge-flexem2modbus
 repo_name: 1983oleg16/wb-mge-flexem2modbus
