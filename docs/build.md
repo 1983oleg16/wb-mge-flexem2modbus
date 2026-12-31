@@ -1,76 +1,87 @@
 # Сборка прошивки из исходников
 
-Полный исходный код прошивки `1.4.0-flexem2` находится в этом же репозитории, в каталоге
-[`source/`](https://github.com/1983oleg16/wb-mge-flexem2modbus/tree/main/source).
-Это форк [WB-MGE](https://github.com/wirenboard/wb-mge) 1.4.0 (база — коммит `e7f2736`)
-с конвертером `flexem2modbus` и веб-страницей «Монитор». Отдельный репозиторий для
-сборки не нужен.
+Полный исходный код прошивки `1.4.0-flexem2` — в каталоге
+[`source/`](https://github.com/1983oleg16/wb-mge-flexem2modbus/tree/main/source) этого
+репозитория. Это форк [WB-MGE](https://github.com/wirenboard/wb-mge) 1.4.0 (база —
+коммит `e7f2736`) с конвертером `flexem2modbus` и веб-страницей «Монитор».
 
-Сборка — штатная для WB-MGE: Makefile сам собирает веб-интерфейс (Node.js + Vite)
-и прошивку (ESP-IDF). Готовый образ получается в `source/build/mge_v3.bin`.
+Ниже — тот путь, которым **реально собрана релизная прошивка** и который проверен на
+чистом клоне этого репозитория. Проверено на **Windows** (PowerShell). На Linux шаги
+те же, только активация `export.sh` вместо `export.ps1`; на Linux здесь не проверялось.
 
-## Вариант 1 — Docker (рекомендуется, не требует установки ESP-IDF)
+!!! note "make и Dockerfile не используются"
+    `make` и `Dockerfile` в каталоге `source/` пришли из upstream WB-MGE. Через них этот
+    репозиторий не собирался и они здесь не проверены, поэтому в инструкции их нет.
 
-Нужны Git и Docker. Подходит для Linux, macOS и Windows (Docker Desktop).
+## Что нужно
 
-```bash
-git clone https://github.com/1983oleg16/wb-mge-flexem2modbus.git
-cd wb-mge-flexem2modbus/source
+- **Git** — клонирование и вшивание версии в прошивку;
+- **Node.js 20.x** и npm — сборка веб-интерфейса;
+- **ESP-IDF v5.4.4** с компилятором Xtensa и окружением Python 3.12 — сборка прошивки;
+- **gzip** — упаковка статики веб-интерфейса. Входит в Git for Windows:
+  `C:\Program Files\Git\usr\bin\gzip.exe`.
 
-docker build -t wb-mge-flexem2-builder .
-docker run --rm -v "$(pwd)":/root/esp/project wb-mge-flexem2-builder make
-```
-
-В Windows PowerShell последняя команда выглядит так:
+ESP-IDF ставится штатно, версия — именно **v5.4.4**. Установка описана в официальном
+README Wiren Board: <https://github.com/wirenboard/wb-mge#manual-build-instructions>
+(там про Node.js, EIM и ESP-IDF). На Windows после распаковки ESP-IDF выполните один
+раз из его каталога:
 
 ```powershell
-docker run --rm -v "${PWD}:/root/esp/project" wb-mge-flexem2-builder make
+.\install.ps1
 ```
 
-`Dockerfile` фиксирует ESP-IDF v5.4.4 и ставит Node.js 20.x, поэтому версии
-инструментов совпадают с теми, которыми собрана релизная прошивка. Первый запуск
-`docker build` занимает несколько минут и требует интернет.
+## Сборка (Windows PowerShell)
 
-## Вариант 2 — нативно (Linux; на Windows — через Git Bash/MSYS2)
-
-Понадобятся:
-
-- Git;
-- **Node.js 20.x** и npm;
-- Python 3.8+;
-- **ESP-IDF v5.4.4** с Xtensa-инструментами (установка через EIM);
-- `make`, `sed`, `grep`, `find` (на Windows — из Git Bash/MSYS2).
-
-Установка ESP-IDF подробно описана в официальном README Wiren Board:
-<https://github.com/wirenboard/wb-mge#manual-build-instructions>
-(разделы 1–3: Node.js, EIM, ESP-IDF; версия — именно **v5.4.4**).
-
-Затем:
-
-```bash
+```powershell
+# 1. Клонируем репозиторий
 git clone https://github.com/1983oleg16/wb-mge-flexem2modbus.git
-cd wb-mge-flexem2modbus/source
-make
+cd wb-mge-flexem2modbus\source
+
+# 2. Собираем веб-интерфейс
+cd main\frontend
+npm install
+npm run build
+
+# 3. Упаковываем статику gzip (index.html/.css/.js -> .gz). Прошивка вшивает .gz.
+Get-ChildItem dist -File |
+  Where-Object { $_.Extension -notin '.gz','.woff2','.webp' } |
+  ForEach-Object { & 'C:\Program Files\Git\usr\bin\gzip.exe' -k -f $_.FullName }
+
+# 4. Активируем ESP-IDF
+cd ..\..
+. D:\esp\esp-idf\export.ps1     # путь к вашему ESP-IDF
+
+# 5. Собираем прошивку
+$hash   = (git rev-parse HEAD).Substring(0,7)
+$branch = (git rev-parse --abbrev-ref HEAD) -replace '/','_'
+$gitInfo = $hash + '_' + $branch
+
+idf.py -DSDKCONFIG=sdkconfig.mge_v3 `
+       "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.mge_v3" `
+       -DTARGET_PROJECT_NAME=mge_v3 `
+       -DFIRMWARE_VERSION=1.4.0-flexem2 `
+       "-DFIRMWARE_GIT_INFO=$gitInfo" `
+       -DDEVICE_SIGNATURE=mge_v3 `
+       -DMODEL_DEFINE=MODEL_mge_v3 `
+       build
 ```
 
-`make` проверяет закреплённую версию ESP-IDF (`make check-idf-pins`), при необходимости
-применяет патчи из `patches/`, собирает `main/frontend` и запускает `idf.py build`.
-Отдельные шаги доступны как `make build-frontend` и `make build-idf-project`.
+Готовый образ — `source\build\mge_v3.bin`.
 
 ## Что получится
 
-- Результат сборки: **`source/build/mge_v3.bin`** — тот же формат образа, что и
-  `01_nasha_proshivka.bin` в релизе. Прошивается в разделе
-  [«Прошивка и откат»](flashing.md) через веб-интерфейс шлюза.
-- Проверить SHA-256:
-  - Linux/macOS: `sha256sum build/mge_v3.bin`
-  - Windows PowerShell: `Get-FileHash build\mge_v3.bin -Algorithm SHA256`
-  - сверьте с SHA-256 из [описания релиза](https://github.com/1983oleg16/wb-mge-flexem2modbus/releases/latest).
-- При первой сборке нужен интернет: npm загружает пакеты по `package-lock.json`,
-  а менеджер компонентов ESP-IDF — зависимости из `main/idf_component.yml`
-  в `managed_components/` (их версии закреплены в `dependencies.lock`).
-- Если сборка запускается с другой версией ESP-IDF, Makefile остановится с ошибкой
-  проверки версий — установите v5.4.4, как указано в официальном README.
+- **`source/build/mge_v3.bin`** — тот же формат образа, что `01_nasha_proshivka.bin`
+  в релизе. Прошивается в веб-интерфейсе шлюза: «Система» → «Прошивка» →
+  «Установить из файла» (подробнее — [«Прошивка и откат»](flashing.md)).
+- Проверить SHA-256: `Get-FileHash build\mge_v3.bin -Algorithm SHA256`.
+- **SHA собранного образа не совпадает с релизным** `241778A4…`. В прошивку вшивается
+  строка из git — `<короткий хеш>_<ветка>`. Релиз собран с коммита приватного форка
+  `df7fa10`, ветка `flexem2modbus-ui`, поэтому внутри него `df7fa10_flexem2modbus-ui`.
+  Сборка этого репозитория даст свой `<хеш>_main`, и образ будет отличаться. Это
+  нормально, на работу не влияет.
+- При первой сборке нужен интернет: npm ставит пакеты по `package-lock.json`, а
+  ESP-IDF скачивает зависимости компонентов в `managed_components/` (версии закреплены
+  в `dependencies.lock`).
 
 ## Как устроен наш код
 
@@ -82,7 +93,8 @@ make
 
 ## Лицензия
 
-Исходники форка распространяются по **The WB License (MIT-WB)** — полный текст
-в [`source/LICENSE.md`](https://github.com/1983oleg16/wb-mge-flexem2modbus/blob/main/source/LICENSE.md)
-и [`LICENSE-WB-MIT-WB.md`](https://github.com/1983oleg16/wb-mge-flexem2modbus/blob/main/LICENSE-WB-MIT-WB.md).
-Условие лицензии: использование только на оборудовании Wiren Board.
+Исходники форка — по **The WB License (MIT-WB)**:
+[`source/LICENSE.md`](https://github.com/1983oleg16/wb-mge-flexem2modbus/blob/main/source/LICENSE.md)
+и
+[`LICENSE-WB-MIT-WB.md`](https://github.com/1983oleg16/wb-mge-flexem2modbus/blob/main/LICENSE-WB-MIT-WB.md).
+Использование — только на оборудовании Wiren Board.

@@ -54,6 +54,6 @@
 Исходный код — в каталоге
 [`source/`](https://github.com/1983oleg16/wb-mge-flexem2modbus/tree/main/source) этого
 репозитория (форк [wirenboard/wb-mge](https://github.com/wirenboard/wb-mge), база — коммит
-`e7f2736`). Как собрать — на странице [«Сборка прошивки»](build.md): `cd source && make`
-или сборка в Docker. Готовый образ — `source/build/mge_v3.bin`; установка ESP-IDF
-подробно описана в [официальном README Wiren Board](https://github.com/wirenboard/wb-mge#manual-build-instructions).
+`e7f2736`). Как собрать — на странице [«Сборка прошивки»](build.md): Windows +
+ESP-IDF v5.4.4 через `idf.py build`. Готовый образ — `source/build/mge_v3.bin`;
+установка ESP-IDF подробно описана в [официальном README Wiren Board](https://github.com/wirenboard/wb-mge#manual-build-instructions).

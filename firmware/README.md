@@ -14,9 +14,9 @@
 
 Полный исходный код — в каталоге [`source/`](../source/) этого репозитория: форк
 [wirenboard/wb-mge](https://github.com/wirenboard/wb-mge) 1.4.0 (лицензия MIT-WB,
-база — коммит `e7f2736`). Как собрать — [BUILD.md](../BUILD.md): `cd source && make`
-(ESP-IDF v5.4.4 + Node.js 20.x) или сборка в Docker. Образ собирается в
-`source/build/mge_v3.bin`.
+база — коммит `e7f2736`). Как собрать — [BUILD.md](../BUILD.md): Windows +
+ESP-IDF v5.4.4 через `idf.py build` (веб-интерфейс — Node.js 20.x). Образ собирается
+в `source/build/mge_v3.bin`.
 
 ## Официальная прошивка
 

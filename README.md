@@ -82,23 +82,7 @@
 
 Полный исходный код прошивки — в этом же репозитории, в каталоге [`source/`](source/): форк [WB-MGE](https://github.com/wirenboard/wb-mge) 1.4.0 (база — коммит `e7f2736`) с конвертером и страницей «Монитор». Отдельный репозиторий для сборки не нужен.
 
-Сборка — штатными средствами WB-MGE (ESP-IDF v5.4.4 + Node.js 20.x), результат — `source/build/mge_v3.bin`:
-
-```bash
-git clone https://github.com/1983oleg16/wb-mge-flexem2modbus.git
-cd wb-mge-flexem2modbus/source
-make
-```
-
-Или в Docker, без установки ESP-IDF:
-
-```bash
-cd source
-docker build -t wb-mge-flexem2-builder .
-docker run --rm -v "$(pwd)":/root/esp/project wb-mge-flexem2-builder make
-```
-
-Подробно — [BUILD.md](BUILD.md) и страница [«Сборка прошивки»](docs/build.md). Установка ESP-IDF и остальные детали — в [официальном README Wiren Board](https://github.com/wirenboard/wb-mge#manual-build-instructions).
+Сборка проверена на Windows: Node.js 20.x собирает веб-интерфейс, затем ESP-IDF v5.4.4 (`idf.py build`) собирает прошивку. Результат — `source/build/mge_v3.bin`. Пошаговые команды — в [BUILD.md](BUILD.md); установка ESP-IDF — в [официальном README Wiren Board](https://github.com/wirenboard/wb-mge#manual-build-instructions).
 
 ## Официальная прошивка
 
