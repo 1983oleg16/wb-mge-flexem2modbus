@@ -60,6 +60,7 @@ nav:
   - Главная: index.md
   - Как устроено: architecture.md
   - Прошивка и откат: flashing.md
+  - Сборка прошивки: build.md
   - Настройки: configuration.md
   - Страница «Монитор»: monitor.md
   - Адреса Modbus: modbus-map.md

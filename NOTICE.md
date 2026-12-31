@@ -9,7 +9,7 @@
 - Исходный проект: <https://github.com/wirenboard/wb-mge>
 - Авторские права на WB-MGE: © 2013–2026 Contactless Devices, LLC (Wiren Board)
 - Лицензия WB-MGE: **The WB License (MIT-WB)** — полный текст в [`LICENSE-WB-MIT-WB.md`](LICENSE-WB-MIT-WB.md)
-- База форка: WB-MGE **1.4.0**, коммит `e7f2736` (ветка `flexem2modbus`)
+- База форка: WB-MGE **1.4.0**, коммит `e7f2736`; исходный код — каталог [`source/`](source/)
 
 Условие лицензии MIT-WB: программное обеспечение может использоваться только
 на контроллерах Wiren Board, то есть на оборудовании, произведённом

@@ -26,7 +26,7 @@ Modbus RTU на RS-485-2 и Modbus TCP на порту 1502. Штатный Modb
 | `01_nasha_proshivka.bin` | Прошивка `1.4.0-flexem2`, прошивается из веб-интерфейса шлюза |
 | `Instrukciya.pdf` | Инструкция с картинками, 9 страниц (PDF) |
 | `Instrukciya.docx` | Та же инструкция в Word (DOCX) |
-| `wb-mge-1.4.0-flexem2-source.zip` | Исходный код ветки `flexem2modbus` (то же дерево, что в репозитории `wb-mge`) |
+| `wb-mge-1.4.0-flexem2-source.zip` | Снимок исходного кода из каталога `source/` этого репозитория (для скачивания без git) |
 
 ## Установка
 
@@ -47,7 +47,7 @@ Modbus RTU на RS-485-2 и Modbus TCP на порту 1502. Штатный Modb
 
 - WB-MGE v3 (ESP32); CO₂-инкубатор MCO-170I-E; контроллер FLEXEM FL3-24MT-AC.
 - Проверено на этом инкубаторе и на эмуляторе; на других инкубаторах и контроллерах не гарантируется.
-- Исходники: [1983oleg16/wb-mge](https://github.com/1983oleg16/wb-mge), ветка [`flexem2modbus`](https://github.com/1983oleg16/wb-mge/tree/flexem2modbus) — форк WB-MGE 1.4.0 (база `e7f2736`), сборка по README upstream (ESP-IDF), результат `build/mge_v3.bin`.
+- Исходники: каталог [`source/`](https://github.com/1983oleg16/wb-mge-flexem2modbus/tree/main/source) этого репозитория — форк WB-MGE 1.4.0 (база `e7f2736`). Сборка: [BUILD.md](https://github.com/1983oleg16/wb-mge-flexem2modbus/blob/main/BUILD.md), `cd source && make` (ESP-IDF v5.4.4 + Node.js 20.x) или Docker; результат — `source/build/mge_v3.bin`.
 - Основа: [WB-MGE](https://github.com/wirenboard/wb-mge) 1.4.0, коммит `e7f2736`.
 - Заводская прошивка Wiren Board в релиз не входит — её можно скачать в официальном источнике:
   <https://wiki.wirenboard.com/wiki/WB-MGE_v.3_Modbus_Ethernet_Gateway>.

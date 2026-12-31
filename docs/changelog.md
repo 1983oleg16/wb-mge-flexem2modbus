@@ -23,5 +23,6 @@
 
 ## База
 
-Изменения относительно WB-MGE 1.4.0 — в ветке `flexem2modbus` форка.
+Изменения относительно WB-MGE 1.4.0 — в каталоге [`source/`](https://github.com/1983oleg16/wb-mge-flexem2modbus/tree/main/source)
+этого репозитория. Как собрать прошивку — на странице [«Сборка прошивки»](build.md).
 История Wiren Board: [WB-MGE ChangeLog](https://github.com/wirenboard/wb-mge/blob/main/ChangeLog).

@@ -1,0 +1,314 @@
+2026-12-30 1983oleg16 <1983oleg16@gmail.com>
+    * version:  1.4.0-flexem2
+    * change:   Flexem ASCII -> Modbus converter firmware: polls a Flexem FL3 PLC over RS485-1, serves the MCO-170I register map as a read-only Modbus RTU slave on RS485-2 and a Modbus TCP server on port 1502, adds a Monitor web page and converter settings
+    * change:   firmware version is 1.4.0-flexem2 (shortened from 1.4.0-flexem2modbus to fit the 15-byte wb_app_desc fw_version field)
+
+2026-12-16 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+    * version:  1.4.0
+    * change:   no factory password: until one is set, the web interface and the API are open (password_set: false in GET /session); the web interface offers to set a username and a password, once per browser; a device updated from an earlier version keeps its password, admin included
+    * change:   a password is 8 to 31 characters and differs from the login; changing the login or the password needs the current one (current_pass)
+    * change:   after 5 failed logins in a row a client waits 1 to 60 s before the next attempt
+    * change:   a session lasts a day from the login or from a software restart; changing the credentials ends the other sessions, a factory reset ends all; the sniffer WebSocket closes with its session; session ids are 128-bit
+    * change:   the web interface and the API answer only to the device's own names and to the new "Allowed names" setting, others get 421
+    * change:   requests that change something and the sniffer WebSocket are refused with 403 when their Origin is another site
+    * change:   every reply carries Content-Security-Policy, X-Frame-Options, X-Content-Type-Options and Referrer-Policy, JSON replies also Cache-Control: no-store
+    * change:   passwords are no longer returned by GET /settings, saved to the settings file or written to the UART log
+    * change:   the access point password from eFuse replaces the one derived from the MAC; the Network page warns while the latter is used
+    * change:   a factory reset also erases the Wi-Fi driver's copy of the Wi-Fi settings
+    * change:   the Modbus TCP gateway takes up to 8 clients on each port (502, 503), the cache server (504) up to 8, all together up to 10
+    * change:   with all 12 web server connections taken, the least recently used one is closed for a new client
+    * fix:      JSON nested deeper than 16 levels and login requests over 256 bytes are refused instead of overflowing the web server's stack
+    * improve:  QEMU e2e and host unit tests for all of the above
+
+2026-11-13 Andrey Spiryakin <andrey.spiryakin@wirenboard.com>
+    * version:  1.3.3
+    * added:    Ethernet on boards fitted with a PHY pin-compatible with the RTL8201FI, such as the Motorcomm YT8522H — when the RTL8201 driver rejects the chip ID, the generic IEEE 802.3 PHY driver is installed instead
+    * improve:  host unit tests for the Ethernet driver installation, including the fallback to the generic PHY driver
+
+2026-08-25 Vlad Zaytsev <vlad.zaitsev@wirenboard.com>
+    * version:  1.3.2
+    * change:   test-suite and CI release — no firmware source changed in this release
+    * change:   the QEMU e2e suite runs on every CI build instead of only when explicitly requested — as before, a failure marks the build UNSTABLE and does not gate a merge
+    * improve:  every fixed host port of the QEMU harness derives from a slot number, so several suites can run on one machine without colliding
+    * fix:      unit-test build system — parallel make raced clean against compilation and could silently drop whole suites from a run while still exiting 0
+    * improve:  a shared fixture restores RS-485 settings between test modules, so NVS state stops leaking from one test file into the next
+    * improve:  test modules corrected across the suite where a fixed timeout or an assertion measured the host machine rather than the firmware
+    * change:   combined unit + e2e coverage is produced once a night on main and published to CI as a build figure — with the previous defaults it was never produced at all; unit coverage moves from every build to that same nightly
+
+2026-08-25 Vlad Zaytsev <vlad.zaitsev@wirenboard.com>
+    * version:  1.3.1
+    * fix:      open the web interface in the browser's language — a region-qualified tag such as ru-RU, de-AT, it-CH or kk-KZ used to miss the match and fall back to English
+    * fix:      keep the login-page language dropdown readable in Chromium-based browsers (Edge, Chrome), where every entry except the highlighted one was drawn white on white
+    * fix:      load the web interface when the browser denies site storage — reading the saved language used to throw and abort the whole interface, not merely lose the choice
+
+2026-06-25 Vlad Zaytsev <vlad.zaitsev@wirenboard.com>
+    * version:  1.3.0
+    * added:    Modbus sniffer — live RS-485 capture over WebSocket with slave/function-code facet filters, CSV export, error stats, and Fast Modbus decode
+    * added:    register map cache — auto-built from bus traffic and served over Modbus TCP, with value timeout, reset, and CSV/JSON export
+    * added:    transparent RS-485 repeater mode between Port 1 and Port 2 with dropped-byte and uptime counters
+    * added:    device-info registers served on Unit ID 255 over Modbus/Cache TCP
+    * added:    device register-map popup, failsafe/terminator hints, and value-timeout clamp in the web UI
+    * added:    factory-test LED override mode
+    * added:    QEMU end-to-end test harness — runs the real firmware in the ESP32 emulator and drives the live HTTP/Modbus-TCP/WebSocket APIs across ~50 e2e suites (auth, settings, ports, cache, sniffer, gateway, transparent bridge, repeater, OTA + NVS persistence, I/O bus)
+    * added:    QEMU virtual I/O state bus with transparent GPIO interception and extra emulated TCP/UART interfaces, enabling hardware-free integration tests
+    * added:    host unit tests for the new cache, sniffer, repeater, port-manager, mb_device, fast-Modbus and transparent-TCP modules, plus shared test utilities
+    * added:    firmware branch-coverage measurement in QEMU via a /gcov endpoint, with a combined unit + e2e coverage report
+    * added:    update_channel device setting (stable/testing, default stable) stored in NVS and exposed via GET/POST /settings
+    * added:    one-click firmware update in the web UI — the version published for the selected channel is downloaded and installed without leaving the browser, with progress, reboot wait and a check that the new version is the one running
+    * change:   unified serial transport with additive sniffer/cache overlays (passive / tcp_bridge / disabled port modes)
+    * improve:  faster web UI via cached shell assets and removal of double-gzip
+    * improve:  CI runs lint, clang-tidy, Cyrillic-comment and unit-test stages in parallel with JUnit reporting
+    * fix:      accept application/macbinary firmware uploads from macOS browsers
+    * fix:      bound and back off bridge TCP-client reconnects; validate TCP/cache port collisions
+    * fix:      sniffer wall-clock timestamps, memory usage, and Fast Modbus frame splitting
+    * fix:      refuse a repeated firmware upload with 409 while the previous one is running or waiting to reboot, instead of silently erasing the image just written
+    * fix:      give up on a firmware upload whose client disappeared without closing the connection — such an upload used to leave the whole web interface unresponsive until the device was power-cycled
+
+2026-05-18 Vlad Zaytsev <vlad.zaitsev@wirenboard.com>
+    * version:  1.2.0
+    * added:    redesigned UI with new design system and component updates
+    * change:    split settings into separate Network and Serial Ports pages, add TCP gateway page
+    * added:    latest firmware version display with download link
+    * fix:      immutable caching headers for static font assets
+
+2026-05-08 Vlad Zaytsev <vlad.zaitsev@wirenboard.com>
+    * version:  1.1.2
+    * added:    firmware source code is now open source and publicly available, 
+    * change: license to MIT-WB
+
+2026-04-17 Vlad Zaytsev <vlad.zaitsev@wirenboard.com>
+    * version:  1.1.1
+    * added:    display device hostname under the logo on login screen and sidebar
+    * added:    public GET /hostname API endpoint (no auth required)
+
+2026-01-29 Victor Vedenin <victor.vedenin@wirenboard.com>
+    * version:  1.1.0
+    * added:    new interface languages: Kazakh, Italian, and German
+    * fix:      timer digit alignment in the connection indicator
+
+2026-01-26 Victor Vedenin <victor.vedenin@wirenboard.com>, Maxim Toropov <maxim.toropov@wirenboard.com>
+    * version:  1.0.7
+    * fix:      IP save in firefox
+    * fix:      TWDT timeout during firmware update via WiFi
+
+2025-12-29 Maxim Toropov <maxim.toropov@wirenboard.com>
+    * version:  1.0.6
+    * fix:      GPIO expander competing access (use thread-safe functions for working with a port expander)
+    * fix:      change wifi mode label in frontend from 'Station' to 'Client'
+
+2025-12-22 Maxim Toropov <maxim.toropov@wirenboard.com>
+    * version:  1.0.5
+    * fix:      disable device reboot when power supply voltage is outside the operating range
+    * fix:      disable two-point ADC calibration due to these values are not present in eFuse block 3 and may conflict with signature
+
+2025-12-15 Maxim Toropov <maxim.toropov@wirenboard.com>
+    * version:  1.0.4
+    * fix:      long packets (>120 bytes) splitting during receive from serial
+    * fix:      FF tructaion for fast Modbus and minimum RTU response length
+    * fix:      increase RTU response waiting timeout in Modbus TCP mode
+
+2025-12-11 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.3
+    * added:    read default WiFi password from eFuse
+    * added:    unittests for setting_items eFuse reading
+    * added:    internal-use firmware build target
+
+2025-12-08 Victor Vedenin <victor.vedenin@wirenboard.com>
+
+    * version:  1.0.2
+    * added:    download link to latest firmware
+    * rework:   favicon changed to actual
+    * fix:      false activation of settings button
+    * fix:      localization issues
+
+2025-12-03 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.1
+    * rework:   mock freertos
+    * added:    unittests for serial
+    * rework:   dockerfile
+    * rework:   translate everything to English
+    * rework:   general refactoring of unittests
+
+2025-11-11 Maxim Toropov <maxim.toropov@wirenboard.com>
+
+    * version:  1.0.0
+    * added:    release version, add s3 upload stage
+
+2025-11-11 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc29
+    * added:    unittests for bridge
+
+2025-10-30 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc27
+    * added:    unittests for settings_save_timer
+
+2025-10-30 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc26
+    * added:    unittests for settings_update
+
+2025-10-30 Maxim Toropov <maxim.toropov@wirenboard.com>
+
+    * version:  1.0.0-rc25
+    * added:    clock output on RS485-1
+
+2025-10-28 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc24
+    * added:    unittests for system_voltage
+
+2025-10-28 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc23
+    * added:    unittests for update_rs485_mio_gpio_states
+
+2025-10-21 Victor Vedenin <victor.vedenin@wirenboard.com>
+
+    * version:  1.0.0-rc22
+    * added:    login page title
+
+2025-10-10 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc21
+    * fix:      unittests for rs485_control
+
+2025-10-09 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc20
+    * added:    unittests for mio_control
+
+2025-10-09 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc19
+    * added:    unittests for gpio_expander
+
+2025-10-06 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc18
+    * added:    support for Fast Modbus in Modbus TCP mode
+    * added:    unittests for Fast Modbus in Modbus TCP mode
+
+2025-10-06 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc17
+    * added:    unittests for sys_info
+
+2025-10-06 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc16
+    * added:    unittests for wb_app_desc
+
+2025-10-06 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc15
+    * added:    unittests for packet_queue
+
+2025-10-03 Maxim Toropov <maxim.toropov@wirenboard.com>
+
+    * version:  1.0.0-rc14
+    * added:    system voltage monitoring
+    * added:    RS485 bus Vout high and low voltage protection
+    * added:    disable RS485 bus Vout on restart
+
+2025-10-02 Maxim Toropov <maxim.toropov@wirenboard.com>
+
+    * version:  1.0.0-rc13
+    * rework:   debug logs control (separate module)
+    * added:    disabled virtual eFuses, now real eFuses used
+    * added:    enabled default WiFi AP password
+    * improve:  enabled binary size compiler optimization
+    * fix:      i2c_master warning on pull-ups
+    * fix:      apply new settings on factory reset triggered by config button
+    * fix:      WiFi STA initial connection to AP (appeared after disabling logs)
+
+2025-10-01 Maxim Toropov <maxim.toropov@wirenboard.com>
+
+    * version:  1.0.0-rc12
+    * fix:      MIO reset control (init GPIO expander and MIO control as quickly as posible)
+
+2025-10-01 Maxim Toropov <maxim.toropov@wirenboard.com>
+
+    * version:  1.0.0-rc11
+    * added:    apply settings without restart
+    * added:    settings save minimum interval 1000 ms
+    * rework:   move wifi and ethernet initialization from main into network module
+    * rework:   refactor serial, tcp_client, tcp_server, wifi_apsta
+    * improve:  wifi/ethernet status indication leds blinking
+    * fix:      GIT_INFO max length in Makefile
+
+2025-09-30 Victor Vedenin <victor.vedenin@wirenboard.com>
+
+    * version:  1.0.0-rc10
+    * rework:   wifi rerequest button
+
+2025-09-25 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc9
+    * rework:   refactoring modbus_helpers
+    * added:    unittests for modbus_helpers
+
+2025-09-18 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc8
+    * rework:   move setting validators to separate module
+    * added:    unittests for setting_items
+    * added:    unittests for setting_validators
+    * fixed:    setting_items_read function
+
+2025-09-17 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc7
+    * added:    Task Watchdog Timer panic on timeout (reset system)
+
+2025-09-17 Maxim Toropov <maxim.toropov@wirenboard.com>
+
+    * version:  1.0.0-rc6
+    * added:    device signature, firmware version, git info, device name storage at fixed offset in .bin image
+    * added:    static ip / dhcp setting for wifi sta mode
+    * added:    auth sessions storage in backup RTC_NOINIT_ATTR memory
+    * added:    support wifi scan in all modes
+    * added:    some new fields in settings and info structures
+    * fix:      web password saving
+    * fix:      wifi scan results (scan process was interrupted on first wifi_scan/results request)
+    * fix:      wifi sta in client mode now always tries to connect to specified access point
+    * delete:   POST /info request
+    * improve:  logs in diferent modules
+
+2025-09-09 Ilia Skochilov <ilia.skochilov@wirenboard.com>
+
+    * version:  1.0.0-rc5
+    * rework:   integrate Unity for setting_items unittest
+    * added:    code coverage measurement
+    * added:    unittests for http_server
+    * fixed:    GIT_HASH and GIT_BRANCH detection in Makefile
+
+2025-08-28 Maxim Toropov <maxim.toropov@wirenboard.com>
+
+    * version:  1.0.0-rc4
+    * added:    status indication (network activity, status led)
+    * rework:   config button module (use polling task)
+
+2025-08-25 Maxim Toropov <maxim.toropov@wirenboard.com>
+
+    * version:  1.0.0-rc3
+    * added:    modbus TCP support in server mode
+    * fix:      tcp_client (destination ip), serial (receive timeout)
+    * fix:      serial: uart queue overflow
+    * improve:  increase http connections count and increase lwip sockets count
+    * rework:   bridge module
+
+2025-08-14 Radmir Khakimov <radmir.khakimov@wirenboard.com>
+
+    * version:  1.0.0-rc2
+    * rework:   update REST API, refactor http_server code
+    * added:    new HW support: ethernet, gpio expander, leds, second rs485 bus, rs485 terminators and pulls control, WB-MIO control
+
+2024-10-29 Alexey Strizhnev <alexey.strizhnev@wirenboard.com>
+
+    * version:  1.0.0-rc1
+    * rework:   makefile
+    * added:    changelog

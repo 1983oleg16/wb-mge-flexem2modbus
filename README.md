@@ -69,6 +69,7 @@
 
 - [Как устроено](docs/architecture.md) — цепочка данных, каналы, состояния связи
 - [Прошивка и откат](docs/flashing.md) — как залить свою и вернуть официальную
+- [Сборка прошивки](BUILD.md) — как собрать `.bin` из исходников
 - [Настройки](docs/configuration.md) — параметры конвертера и линий
 - [Страница «Монитор»](docs/monitor.md) — что показывают поля
 - [Адреса Modbus](docs/modbus-map.md) — регистры, аварии, диагностика, примеры кадров
@@ -79,7 +80,25 @@
 
 ## Исходники и сборка
 
-Исходный код прошивки — в отдельном репозитории [1983oleg16/wb-mge](https://github.com/1983oleg16/wb-mge), ветка [`flexem2modbus`](https://github.com/1983oleg16/wb-mge/tree/flexem2modbus). Это форк [wirenboard/wb-mge](https://github.com/wirenboard/wb-mge) 1.4.0 (база — коммит `e7f2736`). Ветка `main` этого репозитория содержит только документацию, сайт, утилиты и материалы релиза; сама прошивка собирается из исходников форка по инструкции upstream (ESP-IDF), результат — `build/mge_v3.bin`.
+Полный исходный код прошивки — в этом же репозитории, в каталоге [`source/`](source/): форк [WB-MGE](https://github.com/wirenboard/wb-mge) 1.4.0 (база — коммит `e7f2736`) с конвертером и страницей «Монитор». Отдельный репозиторий для сборки не нужен.
+
+Сборка — штатными средствами WB-MGE (ESP-IDF v5.4.4 + Node.js 20.x), результат — `source/build/mge_v3.bin`:
+
+```bash
+git clone https://github.com/1983oleg16/wb-mge-flexem2modbus.git
+cd wb-mge-flexem2modbus/source
+make
+```
+
+Или в Docker, без установки ESP-IDF:
+
+```bash
+cd source
+docker build -t wb-mge-flexem2-builder .
+docker run --rm -v "$(pwd)":/root/esp/project wb-mge-flexem2-builder make
+```
+
+Подробно — [BUILD.md](BUILD.md) и страница [«Сборка прошивки»](docs/build.md). Установка ESP-IDF и остальные детали — в [официальном README Wiren Board](https://github.com/wirenboard/wb-mge#manual-build-instructions).
 
 ## Официальная прошивка
 

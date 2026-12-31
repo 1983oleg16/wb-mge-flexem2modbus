@@ -1,0 +1,79 @@
+#
+# Partition Table
+#
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_table.csv"
+
+#
+# HTTP Server
+#
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048
+CONFIG_HTTPD_WS_SUPPORT=y
+
+#
+# Serial flasher config
+#
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+#
+# FreeRTOS / Kernel
+#
+# RTOS frequency increased to improve task switching speed and
+# accuracy of timeouts and delays (vTaskDelay)
+#
+CONFIG_FREERTOS_HZ=500
+
+#
+# LWIP
+#
+# Socket budget, checked at compile time in main/main.c. It covers, at once:
+#   - 6 sockets the firmware always holds: three of the web server (listen, and the two
+#     UDP sockets of its control channel), the TCP server or client of each RS-485 port,
+#     the cache server's listen socket;
+#   - 12 clients of the RS-485 ports' servers and the cache server: the gateway ports and
+#     the cache server share 10 (MODBUS_TCP_CLIENT_POOL_SIZE, set by the RAM their tasks
+#     take), and a port in transparent bridge or TCP client mode has one of its own;
+#   - 12 web clients (HTTP_SERVER_MAX_OPEN_SOCKETS): at its limit the web server closes
+#     the least recently used one before it accepts a new client;
+#   - 1 client a server has taken over its limit only to close it.
+# So Modbus clients cannot take the sockets the web interface needs. mDNS and DHCP use
+# raw lwIP and need no sockets. Change sdkconfig.qemu.extra together with this.
+CONFIG_LWIP_MAX_SOCKETS=31
+# TCP connections other than listening ones: 12 + 12, one on its way in (lwIP opens it
+# before the server accepts) and room for closing ones.
+CONFIG_LWIP_MAX_ACTIVE_TCP=28
+CONFIG_LWIP_STATS=y
+
+# Task Watchdog Timer panic on timeout (reset system)
+CONFIG_ESP_TASK_WDT_PANIC=y
+
+# Preparing for a firmware update may take about 5-7 seconds
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=10
+
+#
+# Compiler options
+#
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+#
+# ADC Calibration Configurations
+#
+# Disable ADC two-point calibration because really these calibrations
+# are are not present in the eFuse (bytes 12-15 in block 3) and to
+# prevent conflict with device signature stored in block 3
+CONFIG_ADC_CALI_EFUSE_TP_ENABLE=n
+
+#
+# Enable DEBUG log messages activated by esp_log_level_set()
+#
+# Only for debug purposes, must be disabled in production!
+#
+# CONFIG_LOG_MAXIMUM_LEVEL_DEBUG=y
+# CONFIG_LOG_MAXIMUM_LEVEL=4
+
+#
+# eFuse Bit Manager
+#
+# Only for debug purposes, must be disabled in production!
+#
+# CONFIG_EFUSE_VIRTUAL=y

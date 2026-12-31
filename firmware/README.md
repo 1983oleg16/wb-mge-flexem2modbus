@@ -12,11 +12,11 @@
 
 ## Исходники
 
-Исходный код — репозиторий [1983oleg16/wb-mge](https://github.com/1983oleg16/wb-mge),
-ветка [`flexem2modbus`](https://github.com/1983oleg16/wb-mge/tree/flexem2modbus):
-форк [wirenboard/wb-mge](https://github.com/wirenboard/wb-mge) 1.4.0 (лицензия MIT-WB,
-база — коммит `e7f2736`). Сборка выполняется по инструкции из README upstream (ESP-IDF);
-образ собирается в `build/mge_v3.bin`.
+Полный исходный код — в каталоге [`source/`](../source/) этого репозитория: форк
+[wirenboard/wb-mge](https://github.com/wirenboard/wb-mge) 1.4.0 (лицензия MIT-WB,
+база — коммит `e7f2736`). Как собрать — [BUILD.md](../BUILD.md): `cd source && make`
+(ESP-IDF v5.4.4 + Node.js 20.x) или сборка в Docker. Образ собирается в
+`source/build/mge_v3.bin`.
 
 ## Официальная прошивка
 
